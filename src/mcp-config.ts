@@ -56,6 +56,7 @@ function playwrightServer(outputDir: string): McpServer {
   return {
     command: PLAYWRIGHT_MCP_COMMAND,
     args: ["--headless", "--isolated", "--no-sandbox", "--output-dir", outputDir],
+    env: { PLAYWRIGHT_MCP_IDLE_TIMEOUT: "0" },
   };
 }
 

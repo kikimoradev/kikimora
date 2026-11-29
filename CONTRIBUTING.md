@@ -41,6 +41,21 @@ node scripts/demo/setup.mjs
 vhs scripts/demo/demo.tape   # requires https://github.com/charmbracelet/vhs
 ```
 
+## Updating the bundled Claude Code and Playwright MCP (maintainers)
+
+1. **Where.** Change `ARG CLAUDE_CODE_VERSION` or `ARG PLAYWRIGHT_MCP_VERSION` in the `Dockerfile`, nothing else. The image labels follow the `ARG`, and `test/dockerfile.test.ts` fails when `docker-compose.yml`, `README.md`, this file or `docs/` repeats a version.
+2. **What to review.** Read the changelogs from the pinned version up (Claude Code's `CHANGELOG.md`, the `@playwright/mcp` releases) for changes to what kikimora relies on:
+   - `claude -p` with `--output-format stream-json`, `--verbose`, `--permission-mode bypassPermissions`, `--settings`, `--mcp-config` with `--strict-mcp-config`, `--json-schema`, `--resume`, `--effort`, `--system-prompt` (`src/runner.ts`);
+   - the stream events `init`, `result`, `rate_limit_event` and `api_retry` (`src/stream.ts`);
+   - the output of `claude --version` and `claude auth status --json` (`src/preflight.ts`);
+   - the model aliases `opus`, `sonnet` and `haiku`, and the MCP server configuration;
+   - the `playwright-mcp` flags and environment `src/mcp-config.ts` passes, `install-browser`, and headless Chromium in a container.
+
+   Fix what breaks in the same PR, with a test.
+
+3. **How to confirm.** Build both variants (`docker build .` and `docker build --target browser .`); `claude --version` and `playwright-mcp --version` in the images and both `dev.kikimora.*.version` labels (`docker inspect`) show the new versions; run a task on the `-browser` image with `"browser": true` that opens a page, and one on the default image.
+4. **Record.** Add a `Changed` entry to `CHANGELOG.md` with both versions and every behaviour change a user of the image notices, and list each review item above with its result in the PR.
+
 ## Releasing (maintainers)
 
 1. Bump the version in `package.json` and move the entries in `CHANGELOG.md` from _Unreleased_ to a new dated section.

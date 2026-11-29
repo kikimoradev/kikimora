@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
-import { chmod, readFile, writeFile } from "node:fs/promises";
+import { chmod, readdir, readFile, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTempDir, removeTempDir } from "./helpers.js";
 
 const dockerfilePath = fileURLToPath(new URL("../Dockerfile", import.meta.url));
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
 interface HealthCheck {
   timeoutMs: number;
@@ -122,4 +123,75 @@ describe.runIf(process.platform === "linux")("the health check of the image", ()
     ).toBe(true);
     expect(result.code).not.toBe(0);
   }, 30_000);
+});
+
+const PINNED_TOOLS = ["CLAUDE_CODE_VERSION", "PLAYWRIGHT_MCP_VERSION"] as const;
+
+async function readPinnedVersions(): Promise<Record<string, string[]>> {
+  const dockerfile = await readFile(dockerfilePath, "utf8");
+  const versions: Record<string, string[]> = {};
+  for (const name of PINNED_TOOLS) {
+    versions[name] = [
+      ...dockerfile.matchAll(new RegExp(`^ARG ${name}=(\\S*)$`, "gm")),
+    ].map((match) => match[1] ?? "");
+  }
+  return versions;
+}
+
+async function filesThatMustNotPinVersions(): Promise<string[]> {
+  const docs = (await readdir(join(repoRoot, "docs")))
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => `docs/${name}`);
+  return ["docker-compose.yml", "README.md", "CONTRIBUTING.md", ...docs];
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+describe("the pinned tool versions", () => {
+  it("pins each tool once, with an ARG of an exact version in the Dockerfile", async () => {
+    const versions = await readPinnedVersions();
+
+    for (const name of PINNED_TOOLS) {
+      expect(
+        versions[name],
+        `the Dockerfile needs exactly one "ARG ${name}=<version>"`,
+      ).toHaveLength(1);
+      expect(versions[name]?.[0], `ARG ${name} must name an exact version`).toMatch(
+        /^\d+\.\d+\.\d+$/,
+      );
+    }
+  });
+
+  it("keeps every version out of docker-compose.yml and the documentation", async () => {
+    const versions = await readPinnedVersions();
+    const patterns = [
+      /@anthropic-ai\/claude-code@\d/,
+      /@playwright\/mcp@\d/,
+      /CLAUDE_CODE_VERSION:-/,
+      /CLAUDE_CODE_VERSION=\d/,
+      /PLAYWRIGHT_MCP_VERSION=\d/,
+      ...Object.values(versions)
+        .flat()
+        .map(
+          (version) => new RegExp(`(?<![\\d.])${escapeRegExp(version)}(?![\\d.]*\\d)`),
+        ),
+    ];
+    const repeats: string[] = [];
+    for (const file of await filesThatMustNotPinVersions()) {
+      const lines = (await readFile(join(repoRoot, file), "utf8")).split(/\r?\n/);
+      lines.forEach((line, index) => {
+        if (patterns.some((pattern) => pattern.test(line))) {
+          repeats.push(`${file}:${String(index + 1)}: ${line.trim()}`);
+        }
+      });
+    }
+
+    expect(
+      repeats,
+      `these lines repeat a pinned tool version; change it only in ARG CLAUDE_CODE_VERSION or ARG PLAYWRIGHT_MCP_VERSION of the Dockerfile:\n${repeats.join("\n")}`,
+    ).toEqual([]);
+  });
 });

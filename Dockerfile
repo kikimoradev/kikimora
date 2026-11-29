@@ -7,7 +7,7 @@ COPY . .
 RUN pnpm build && pnpm pack --pack-destination /out
 
 FROM node:22-bookworm-slim AS runtime
-ARG CLAUDE_CODE_VERSION=2.1.293
+ARG CLAUDE_CODE_VERSION=2.1.332
 LABEL org.opencontainers.image.source="https://github.com/kikimoradev/kikimora" \
       org.opencontainers.image.description="kikimora worker with a pinned Claude Code CLI" \
       dev.kikimora.claude-code.version="${CLAUDE_CODE_VERSION}"
@@ -52,7 +52,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s \
 CMD ["kikimora"]
 
 FROM runtime AS browser
-ARG PLAYWRIGHT_MCP_VERSION=0.0.80
+ARG PLAYWRIGHT_MCP_VERSION=0.0.86
 LABEL dev.kikimora.playwright-mcp.version="${PLAYWRIGHT_MCP_VERSION}"
 USER root
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \

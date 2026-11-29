@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Docker images pin Claude Code 2.1.332 instead of 2.1.293, and the `-browser` image `@playwright/mcp` 0.0.86 instead of 0.0.80, with the Chromium build of Playwright 1.66; the `dev.kikimora.claude-code.version` and `dev.kikimora.playwright-mcp.version` labels name them. `docker-compose.yml` no longer carries a default Claude Code version: the build uses the one of the `Dockerfile`, and `CLAUDE_CODE_VERSION` set in the shell still overrides it.
+- The browser of `browser: true` stays open for the whole session, as before: from 0.0.81 `@playwright/mcp` closes a headless browser after an hour without browser tool calls, which would drop the pages, cookies and sign-ins of the isolated profile, so kikimora turns that timeout off (`PLAYWRIGHT_MCP_IDLE_TIMEOUT=0`).
+
 ## [0.21.2] - 2026-11-14
 
 ### Fixed
