@@ -93,7 +93,7 @@ Each session runs with `--strict-mcp-config` against a file that kikimora writes
 - Names are lowercase, up to 64 characters: `a-z` and `0-9`, with `_` and `-` allowed inside. `memory` and `playwright` are reserved.
 - A name in an agent list that is missing from `mcpServers` fails validation at that index (`executor.mcpServers.0`).
 - The executor gets the `memory` server in addition to its list. The monitor does not get `memory`. The summarizer gets no servers.
-- `browser: true` adds the `playwright` server (headless Chromium, an isolated profile, screenshots in `.kikimora/data/playwright`) to the monitor and the executor. It needs `playwright-mcp` on `PATH`, which the `-browser` image provides ([docs/deployment.md](deployment.md#prebuilt-images)). Preflight refuses to start without it.
+- `browser: true` adds the `playwright` server (headless Chromium, an isolated profile that stays open for the whole session, screenshots in `.kikimora/data/playwright`) to the monitor and the executor. It needs `playwright-mcp` on `PATH`, which the `-browser` image provides ([docs/deployment.md](deployment.md#prebuilt-images)). Preflight refuses to start without it.
 - The composed file is `.kikimora/data/mcp/<agent>.json`. It is rewritten before each session, so a change takes effect on the next session without a restart.
 - `kikimora settings patch` replaces an array whole (`{"executor":{"mcpServers":["a"]}}`), and `null` deletes a key (`{"mcpServers":{"linter":null}}` drops that server).
 

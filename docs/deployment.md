@@ -259,11 +259,13 @@ su - kikimora
 
 # Node 22 + the two CLIs
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash - && sudo apt-get install -y nodejs git
-sudo npm install -g @anthropic-ai/claude-code@2.1.293 @kikimoradev/kikimora
+sudo npm install -g @anthropic-ai/claude-code@<version> @kikimoradev/kikimora
 
 # the project kikimora will work on (with .kikimora/ committed, or run kikimora init)
 git clone git@github.com:you/your-project.git ~/your-project
 ```
+
+`<version>` is the Claude Code version the kikimora release was built with: `ARG CLAUDE_CODE_VERSION` in the release's `Dockerfile`, the same one the image's `dev.kikimora.claude-code.version` label names.
 
 The agents work on the real repository, so the server also needs the project's toolchain (test runner, `gh`, linters), as a CI runner would.
 
@@ -361,14 +363,16 @@ Agent sessions run with `--strict-mcp-config`, so a repository's `.mcp.json` and
 
 Both variants come from the same `Dockerfile`. `runtime` is its default target, so `docker build .` and `docker compose build` produce the default image. `docker build --target browser .` produces the `-browser` variant locally.
 
-### Pinned Claude Code version
+### Pinned tool versions
 
-The image installs one Claude Code version (`CLAUDE_CODE_VERSION`, default `2.1.293`) and disables both auto-updaters (`DISABLE_AUTOUPDATER=1`, `KIKIMORA_DISABLE_AUTOUPDATER=1`). A container runs the CLI version it was built with. To change it:
+The image installs one Claude Code version (`ARG CLAUDE_CODE_VERSION` in the `Dockerfile`, the `dev.kikimora.claude-code.version` label) and the `-browser` variant one `@playwright/mcp` version (`ARG PLAYWRIGHT_MCP_VERSION`, the `dev.kikimora.playwright-mcp.version` label). Both auto-updaters are off (`DISABLE_AUTOUPDATER=1`, `KIKIMORA_DISABLE_AUTOUPDATER=1`), so a container runs the CLI version it was built with. `docker-compose.yml` passes `CLAUDE_CODE_VERSION` to the build only when the shell sets it; otherwise the `Dockerfile` default applies. To run another Claude Code version:
 
 ```bash
-CLAUDE_CODE_VERSION=2.1.300 docker compose build --pull && docker compose up -d
+CLAUDE_CODE_VERSION=<version> docker compose build --pull && docker compose up -d
 docker compose exec kikimora kikimora version   # the claude line shows the version the worker runs
 ```
+
+Maintainers move the pinned versions as [Updating the bundled Claude Code and Playwright MCP](../CONTRIBUTING.md#updating-the-bundled-claude-code-and-playwright-mcp-maintainers) describes.
 
 ### What the image contains
 

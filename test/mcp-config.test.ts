@@ -144,7 +144,7 @@ describe("composeMcpConfig", () => {
     expect(composeMcpConfig(input({ selected: ["gone"] })).mcpServers).toEqual({});
   });
 
-  it("adds the headless playwright server with browser: true", () => {
+  it("adds the headless playwright server, whose browser lives as long as the session, with browser: true", () => {
     const { mcpServers } = composeMcpConfig(input({ browser: true }));
 
     expect(mcpServers.playwright).toEqual({
@@ -156,6 +156,7 @@ describe("composeMcpConfig", () => {
         "--output-dir",
         "/data/playwright",
       ],
+      env: { PLAYWRIGHT_MCP_IDLE_TIMEOUT: "0" },
     });
   });
 
