@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-29
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.332 instead of 2.1.293, and the `-browser` image `@playwright/mcp` 0.0.86 instead of 0.0.80, with the Chromium build of Playwright 1.66; the `dev.kikimora.claude-code.version` and `dev.kikimora.playwright-mcp.version` labels name them. `docker-compose.yml` no longer carries a default Claude Code version: the build uses the one of the `Dockerfile`, and `CLAUDE_CODE_VERSION` set in the shell still overrides it.
@@ -378,7 +380,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.21.2...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/kikimoradev/kikimora/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/kikimoradev/kikimora/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/kikimoradev/kikimora/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/kikimoradev/kikimora/compare/v0.20.0...v0.21.0
