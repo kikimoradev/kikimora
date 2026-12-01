@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The Docker images pin Claude Code 2.1.333 instead of 2.1.332, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.86. The `.jsonl` session transcript leaves out the `keep_alive` lines, a liveness signal without content that Claude Code prints from this version while a session waits for background work, so they add no entries to the transcript or to the session views built from it.
+
 ## [0.22.0] - 2026-11-29
 
 ### Changed

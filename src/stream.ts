@@ -102,6 +102,7 @@ export class StreamRenderer {
       this.emit({ type: "raw", line: truncate(trimmed) });
       return;
     }
+    if (isRecord(parsed) && parsed.type === "keep_alive") return;
     this.handleEvent(parsed as StreamEvent);
     if (isRecord(parsed) && parsed.type !== "stream_event") {
       this.emit({ type: "stream", event: parsed });
