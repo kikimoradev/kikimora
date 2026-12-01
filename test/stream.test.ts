@@ -544,6 +544,31 @@ describe("StreamRenderer raw event tap", () => {
     expect(streamed.map((event) => event.type)).toEqual(["system", "result"]);
   });
 
+  it("drops keep_alive lines without an event or a change of the summary", () => {
+    const init = { type: "system", subtype: "init", model: "opus", session_id: "s" };
+    const result = {
+      type: "result",
+      is_error: false,
+      num_turns: 2,
+      total_cost_usd: 0.5,
+      session_id: "s",
+      result: "done",
+    };
+    const baseline = createRenderer();
+    baseline.renderer.handleLine(line(init));
+    baseline.renderer.handleLine(line(result));
+    const { events, streamed, order, renderer } = createRenderer();
+
+    renderer.handleLine(line(init));
+    renderer.handleLine(line({ type: "keep_alive" }));
+    renderer.handleLine(line(result));
+
+    expect(streamed.map((event) => event.type)).toEqual(["system", "result"]);
+    expect(order).toEqual(baseline.order);
+    expect(events).toEqual(baseline.events);
+    expect(renderer.getSummary()).toEqual(baseline.renderer.getSummary());
+  });
+
   it("does not tap a non-JSON line or a JSON line that is not an object", () => {
     const { events, streamed, renderer } = createRenderer();
 

@@ -80,6 +80,7 @@ Each session writes two files side by side under `.kikimora/logs/<agent>/<YYYY-M
 - **`.log`**: the readable transcript the dashboard shows, one `[HH:MM:SS] …` line per event. The summarizer reads this file.
 - **`.jsonl`**: the raw Claude Code stream, one JSON object per line. Each line is wrapped in an envelope, `{"ts":"2026-09-14T15:44:12.531Z","event":{…}}`, where `ts` is UTC and `event` is the object Claude Code emitted, unchanged. New message types are therefore kept as they arrive.
   - Token-by-token `stream_event` lines are left out; the assistant blocks already hold the full text.
+  - `keep_alive` lines, a liveness signal without content that Claude Code prints while it waits for background work, are left out.
   - A line the CLI printed that is not JSON is kept as `{"ts":…,"raw":"…"}`, cut to 500 characters with whitespace collapsed.
 
 `kikimora sessions list` and `kikimora sessions show` find the files by session id ([the session index](control.md#the-session-index)). Kikimora does not delete them. On a long-lived server, prune them yourself:
