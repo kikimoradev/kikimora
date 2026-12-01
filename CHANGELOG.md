@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-01
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.333 instead of 2.1.332, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.86. The `.jsonl` session transcript leaves out the `keep_alive` lines, a liveness signal without content that Claude Code prints from this version while a session waits for background work, so they add no entries to the transcript or to the session views built from it.
@@ -384,7 +386,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/kikimoradev/kikimora/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/kikimoradev/kikimora/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/kikimoradev/kikimora/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/kikimoradev/kikimora/compare/v0.21.0...v0.21.1
