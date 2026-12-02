@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-02
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.334 instead of 2.1.333, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.86. Two behaviours of Claude Code change in sessions on the image. Auto-compaction on models with a 1M context window may now compact a conversation near 400K tokens instead of just before 1M (Claude Code rolls this out gradually); to keep another threshold, set `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (for example `1M`) in the environment of the worker, or `autoCompactWindow` in the Claude Code settings. The built-in Privacy plugin of Claude Code now also refuses a tool call that sends the email of the git configuration as the identity of a client (for example in a `User-Agent`), and runs with an API key too; disabling the Privacy plugin in the Claude Code settings turns it off.
@@ -390,7 +392,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/kikimoradev/kikimora/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/kikimoradev/kikimora/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/kikimoradev/kikimora/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/kikimoradev/kikimora/compare/v0.21.1...v0.21.2
