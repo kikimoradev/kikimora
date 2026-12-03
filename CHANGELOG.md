@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-03
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.335 instead of 2.1.334, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.86. Two behaviours of Claude Code change in sessions on the image. When the Claude account belongs to an organization managed in Anthropic's Enterprise Admin Console with "Allow local MCP servers" turned off, Claude Code no longer starts local MCP servers unless the admin's allowlist names them: in kikimora sessions that is the `memory` server of the executor (memory and `task_handoff`), the `playwright` server of `browser: true` and every `mcpServers` entry with `command`, while remote `http` and `sse` servers work as before; an admin of that organization lifts it by turning the switch on or adding those servers to the allowlist. Claude Code plugins that a `claude -p` session fetches on its first start (enabled in the project's Claude Code settings but not yet in the Claude Code home directory) may only load from the next session on.
@@ -396,7 +398,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/kikimoradev/kikimora/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/kikimoradev/kikimora/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/kikimoradev/kikimora/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/kikimoradev/kikimora/compare/v0.21.2...v0.22.0
