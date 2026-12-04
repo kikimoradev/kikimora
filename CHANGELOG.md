@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-04
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.336 instead of 2.1.335, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.86. Two behaviours of Claude Code change in sessions on the image. When the Claude account belongs to an organization managed in Anthropic's Enterprise Admin Console, Claude Code now also applies the hooks and the status line set in that console, hooks saved there earlier included, so the organization's hooks may start to run in agent sessions; an admin of that organization changes them in the console. Managed hooks, managed MCP servers and credential helpers no longer get an `ANTHROPIC_BASE_URL` that such an organization sets. `WebFetch` now gives up after 30 seconds with no data from a site instead of a minute or more; set `CLAUDE_CODE_WEBFETCH_SILENCE_MS` in the environment of the worker to change the limit, `0` turns it off. Claude Code 2.1.336 also fixes a rare case of a session that stopped answering without an error (a regression of Claude Code 2.1.335, the version of the 0.25.0 images) and `claude -p` waiting up to 30 seconds at exit when the npm registry of a plugin refuses connections or can't be resolved.
@@ -402,7 +404,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/kikimoradev/kikimora/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/kikimoradev/kikimora/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/kikimoradev/kikimora/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/kikimoradev/kikimora/compare/v0.22.0...v0.23.0
