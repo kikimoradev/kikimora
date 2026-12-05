@@ -2227,6 +2227,7 @@ describe("isTransientFailure", () => {
       "socket hang up",
       "Overloaded, please retry",
       "429 rate limit exceeded",
+      "Reply damaged in transit. Try again. (--debug for details)",
     ]) {
       expect(
         isTransientFailure({
