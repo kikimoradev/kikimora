@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-05
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.337 instead of 2.1.336, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.86. Claude Code now checks streamed replies for damage on the way and stops a damaged reply instead of running a tool call on incomplete input; when a session ends with the error `Reply damaged in transit`, kikimora retries the task like other transient errors, up to `maxTaskAttempts`, and `CLAUDE_CODE_DISABLE_STREAM_DAMAGE_CHECK=1` in the environment of the worker turns the check off. A `claude -p` run in auto mode now ends with `is_error: true` and exit code 1 when auto mode could not check an action; kikimora sessions run with `--permission-mode bypassPermissions` and are not affected, but a `claude -p` that a user or an agent starts in auto mode is, and `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` turns it off. Claude Code 2.1.337 also uses less memory in `claude -p`, knows again after a compaction which MCP tools it had loaded when telemetry or feature flags are off, retries a conversation without the advisor when the API rejects the advisor's model, and blocks fewer messages because an earlier one in the conversation was flagged.
@@ -408,7 +410,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/kikimoradev/kikimora/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/kikimoradev/kikimora/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/kikimoradev/kikimora/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/kikimoradev/kikimora/compare/v0.23.0...v0.24.0
