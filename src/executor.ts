@@ -31,7 +31,7 @@ import { detectUsageLimit } from "./usage-limit.js";
 import type { Waker } from "./waker.js";
 
 const TRANSIENT_RESULT_PATTERN =
-  /API Error|Connection (closed|error|reset)|ECONNRESET|ETIMEDOUT|ENOTFOUND|EPIPE|socket hang up|overloaded|rate.?limit|Request timed out/i;
+  /API Error|Connection (closed|error|reset)|ECONNRESET|ETIMEDOUT|ENOTFOUND|EPIPE|socket hang up|overloaded|rate.?limit|Request timed out|Reply damaged in transit/i;
 
 const TRANSIENT_FAILURE_REASONS: ReadonlySet<SessionFailureReason | undefined> = new Set([
   "timeout",
