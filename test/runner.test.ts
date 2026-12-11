@@ -2,7 +2,7 @@ import { chmod, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdmissionGate, LOCAL_LEASE, type AdmissionLease } from "../src/admission.js";
-import { runSession, type SessionSpec } from "../src/runner.js";
+import { ACCOUNT_SWITCH_ENV, runSession, type SessionSpec } from "../src/runner.js";
 import { NO_LAUNCHER } from "../src/session-launcher.js";
 import {
   buildSessionSpec,
@@ -51,9 +51,11 @@ function killQuietly(pid: number): void {
   }
 }
 
-function kikimoraVars(env: NodeJS.ProcessEnv): Record<string, string | undefined> {
+function recordedVars(env: NodeJS.ProcessEnv): Record<string, string | undefined> {
   return Object.fromEntries(
-    Object.entries(env).filter(([key]) => key.startsWith("KIKIMORA_")),
+    Object.entries(env).filter(
+      ([key]) => key.startsWith("KIKIMORA_") || key === ACCOUNT_SWITCH_ENV,
+    ),
   );
 }
 
@@ -256,6 +258,55 @@ describe("runSession (integration with fake claude)", () => {
     await runSession(spec, new AbortController().signal);
 
     expect(await readJson<string[]>(argsOut)).not.toContain("--resume");
+  }, 15_000);
+
+  it("lets a resumed session continue on another account or API key", async () => {
+    const argsOut = join(dir, "args.json");
+    const envOut = join(dir, "claude.json");
+    const spec = buildSessionSpec(collector.sink, {
+      childEnv: fakeClaudeEnv("ok", {
+        FAKE_CLAUDE_ARGS_OUT: argsOut,
+        FAKE_CLAUDE_ENV_OUT: envOut,
+        [ACCOUNT_SWITCH_ENV]: undefined,
+      }),
+      resume: "sess-limited",
+    });
+    await runSession(spec, new AbortController().signal);
+
+    expect((await readJson<ClaudeRecord>(envOut)).env[ACCOUNT_SWITCH_ENV]).toBe("1");
+    expect(await readJson<string[]>(argsOut)).not.toContain("--allow-account-switch");
+  }, 15_000);
+
+  it("leaves the account check of a fresh session as it is", async () => {
+    const argsOut = join(dir, "args.json");
+    const envOut = join(dir, "claude.json");
+    const spec = buildSessionSpec(collector.sink, {
+      childEnv: fakeClaudeEnv("ok", {
+        FAKE_CLAUDE_ARGS_OUT: argsOut,
+        FAKE_CLAUDE_ENV_OUT: envOut,
+        [ACCOUNT_SWITCH_ENV]: undefined,
+      }),
+    });
+    await runSession(spec, new AbortController().signal);
+
+    expect((await readJson<ClaudeRecord>(envOut)).env).not.toHaveProperty(
+      ACCOUNT_SWITCH_ENV,
+    );
+    expect(await readJson<string[]>(argsOut)).not.toContain("--allow-account-switch");
+  }, 15_000);
+
+  it("keeps the account check the worker's environment sets for a resumed session", async () => {
+    const envOut = join(dir, "claude.json");
+    const spec = buildSessionSpec(collector.sink, {
+      childEnv: fakeClaudeEnv("ok", {
+        FAKE_CLAUDE_ENV_OUT: envOut,
+        [ACCOUNT_SWITCH_ENV]: "0",
+      }),
+      resume: "sess-limited",
+    });
+    await runSession(spec, new AbortController().signal);
+
+    expect((await readJson<ClaudeRecord>(envOut)).env[ACCOUNT_SWITCH_ENV]).toBe("0");
   }, 15_000);
 
   it("reports resumeFailed when the session to resume never starts", async () => {
@@ -667,6 +718,36 @@ describe("runSession with a session launcher", () => {
     expect(after.state === "holding" ? after.pid : "idle").toBeUndefined();
   }, 15_000);
 
+  it("hands a resumed session the account switch alongside its placement", async () => {
+    const launcherOut = join(dir, "launcher-resume.json");
+    const claudeOut = join(dir, "claude-resume.json");
+    const gate = new AdmissionGate("external");
+    const lease = await grantedLease(gate);
+    const spec = buildSessionSpec(collector.sink, {
+      launcher: fakeLauncher,
+      meta: { agent: "executor", taskId: "ci-7" },
+      placement: { pool: "executor", lease },
+      resume: "sess-limited",
+      childEnv: fakeClaudeEnv("ok", {
+        FAKE_LAUNCHER_OUT: launcherOut,
+        FAKE_CLAUDE_ENV_OUT: claudeOut,
+        [ACCOUNT_SWITCH_ENV]: undefined,
+      }),
+    });
+
+    const result = await runSession(spec, new AbortController().signal);
+
+    expect(result.ok).toBe(true);
+    const expected = {
+      KIKIMORA_SESSION_ROLE: "executor",
+      KIKIMORA_ADMISSION_POOL: "executor",
+      KIKIMORA_ADMISSION_TICKET: lease.ticket,
+      [ACCOUNT_SWITCH_ENV]: "1",
+    };
+    expect((await readJson<LauncherRecord>(launcherOut)).env).toMatchObject(expected);
+    expect((await readJson<ClaudeRecord>(claudeOut)).env).toMatchObject(expected);
+  }, 15_000);
+
   it("leaves the ticket out without a supervisor, even when the worker inherited one", async () => {
     const launcherOut = join(dir, "launcher-local.json");
     const childEnv = fakeClaudeEnv("ok", {
@@ -684,7 +765,7 @@ describe("runSession with a session launcher", () => {
     const { env } = await readJson<LauncherRecord>(launcherOut);
     expect(env).not.toHaveProperty("KIKIMORA_ADMISSION_TICKET");
     expect(env).toEqual({
-      ...kikimoraVars(childEnv),
+      ...recordedVars(childEnv),
       KIKIMORA_ADMISSION_TICKET: undefined,
       KIKIMORA_SESSION_ROLE: "monitor",
       KIKIMORA_ADMISSION_POOL: "monitor",
@@ -714,7 +795,7 @@ describe("runSession with a session launcher", () => {
       await runSession(spec, new AbortController().signal);
 
       const claude = await readJson<ClaudeRecord>(claudeOut);
-      expect(claude.env).toEqual(kikimoraVars(childEnv));
+      expect(claude.env).toEqual(recordedVars(childEnv));
       expect(claude.env).not.toHaveProperty("KIKIMORA_SESSION_ROLE");
       expect((await readJson<string[]>(argsOut))[0]).toBe("-p");
       expect(collector.events[0]).toMatchObject({ type: "spawned", pid: claude.pid });

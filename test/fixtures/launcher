@@ -8,12 +8,14 @@ const exitBefore = process.env.FAKE_LAUNCHER_EXIT_BEFORE;
 const exitAfter = process.env.FAKE_LAUNCHER_EXIT_AFTER;
 
 if (out) {
-  const kikimoraEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => key.startsWith("KIKIMORA_")),
+  const recordedEnv = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => key.startsWith("KIKIMORA_") || key === "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG",
+    ),
   );
   writeFileSync(
     out,
-    JSON.stringify({ pid: process.pid, argv: process.argv.slice(2), env: kikimoraEnv }),
+    JSON.stringify({ pid: process.pid, argv: process.argv.slice(2), env: recordedEnv }),
   );
 }
 

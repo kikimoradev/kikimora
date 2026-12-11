@@ -23,6 +23,7 @@ const STDERR_REASONS: ReadonlySet<SessionFailureReason | undefined> = new Set([
   "poolMemoryLimit",
 ]);
 const SESSION_SETTINGS = JSON.stringify({ attribution: { commit: "", pr: "" } });
+export const ACCOUNT_SWITCH_ENV = "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG";
 
 type KillReason = "timeout" | "abort";
 
@@ -44,6 +45,13 @@ export interface SessionSpec {
   events: SessionEventSink;
   meta: SessionMeta;
   index?: SessionRecorder | undefined;
+}
+
+function sessionEnv(spec: SessionSpec): NodeJS.ProcessEnv | undefined {
+  if (spec.resume === undefined) return spec.childEnv;
+  const base = spec.childEnv ?? process.env;
+  if (base[ACCOUNT_SWITCH_ENV] !== undefined) return spec.childEnv;
+  return { ...base, [ACCOUNT_SWITCH_ENV]: "1" };
 }
 
 export async function runSession(
@@ -78,7 +86,13 @@ export async function runSession(
     pool: spec.placement.pool,
     ticket: spec.placement.lease.ticket,
   };
-  const launch = sessionCommand(spec.command, args, spec.launcher, placed, spec.childEnv);
+  const launch = sessionCommand(
+    spec.command,
+    args,
+    spec.launcher,
+    placed,
+    sessionEnv(spec),
+  );
   const child = spawn(launch.file, launch.args, {
     cwd: spec.cwd,
     env: launch.env,
