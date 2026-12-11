@@ -51,7 +51,6 @@ function killQuietly(pid: number): void {
   }
 }
 
-// The variables the fake claude and the fake launcher record.
 function recordedVars(env: NodeJS.ProcessEnv): Record<string, string | undefined> {
   return Object.fromEntries(
     Object.entries(env).filter(

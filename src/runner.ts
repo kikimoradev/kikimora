@@ -23,8 +23,6 @@ const STDERR_REASONS: ReadonlySet<SessionFailureReason | undefined> = new Set([
   "poolMemoryLimit",
 ]);
 const SESSION_SETTINGS = JSON.stringify({ attribution: { commit: "", pr: "" } });
-// Claude Code stops `claude -p --resume` of a session another account or API key
-// started; a session resumed after a usage limit may run on another credential.
 export const ACCOUNT_SWITCH_ENV = "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG";
 
 type KillReason = "timeout" | "abort";
