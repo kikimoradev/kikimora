@@ -25,10 +25,12 @@ const releaseFile = pick("FAKE_CLAUDE_RELEASE_FILE");
 
 if (argsOut) writeFileSync(argsOut, JSON.stringify(process.argv.slice(2)));
 if (envOut) {
-  const kikimoraEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => key.startsWith("KIKIMORA_")),
+  const recordedEnv = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => key.startsWith("KIKIMORA_") || key === "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG",
+    ),
   );
-  writeFileSync(envOut, JSON.stringify({ pid: process.pid, env: kikimoraEnv }));
+  writeFileSync(envOut, JSON.stringify({ pid: process.pid, env: recordedEnv }));
 }
 
 function emit(event) {

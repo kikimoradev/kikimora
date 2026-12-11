@@ -244,6 +244,8 @@ Put either in the systemd unit or the container environment; no browser login on
 
 At startup kikimora runs `claude auth status --json` and refuses to start when no login is configured. `kikimora version` and the `authKind` field of `kikimora status --json` show which kind the worker started with: `apiKey`, `oauth`, `claude.ai` or `unknown`, in Claude Code's order of precedence. This shows whether the credential in the unit file or a login stored in the keychain is in use.
 
+A session resumed after a usage limit continues on the credential the worker has at that moment, even when it changed while the worker waited: kikimora sets `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` for it, so Claude Code does not stop a session that another account or API key started. To keep Claude Code's check, set the variable in the environment of the worker; its value then wins.
+
 Credentials rejected at runtime, such as an expired token or a revoked key, put both agents in the `authBlocked` phase:
 
 - the task returns to the queue without using an attempt;
