@@ -56,6 +56,7 @@ describe("detectAuthFailure", () => {
     "authentication_failed",
     "Invalid API key · Fix external API key",
     "API Error: 403 Request not allowed",
+    "API Error: 403 Access Denied",
   ])("recognizes the wording %j and keeps the first line as the reason", (text) => {
     expect(detectAuthFailure(failure({ resultText: `${text}\nsecond line` }))).toEqual({
       reason: text,

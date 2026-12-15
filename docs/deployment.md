@@ -252,6 +252,8 @@ Credentials rejected at runtime, such as an expired token or a revoked key, put 
 - `kikimora status` shows the reason;
 - `kikimora resume` restarts the agents once the credentials are fixed.
 
+A request that a firewall, proxy or organization policy refuses with status 403 stops the agents in the same `authBlocked` phase. The reason is Claude Code's text, such as `API Error: 403 Access Denied`, which no longer mentions signing in; `kikimora resume` continues once the cause is removed.
+
 ## A droplet runbook (systemd)
 
 Run kikimora as a regular user, not root. Agent sessions use `--permission-mode bypassPermissions`, which Claude Code refuses to run as root, and a new DigitalOcean droplet logs you in as root.
