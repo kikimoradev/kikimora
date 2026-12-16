@@ -14,6 +14,7 @@ import {
 import type { SessionMeta, SessionRecorder } from "./sessions/index.js";
 import { StreamRenderer } from "./stream.js";
 import type { EffortLevel, SessionFailureReason, SessionResult } from "./types.js";
+import { compareVersions, parseVersion, type SemVer } from "./update/version.js";
 
 const KILL_GRACE_MS = 5000;
 const STDERR_TAIL_LINES = 5;
@@ -24,6 +25,13 @@ const STDERR_REASONS: ReadonlySet<SessionFailureReason | undefined> = new Set([
 ]);
 const SESSION_SETTINGS = JSON.stringify({ attribution: { commit: "", pr: "" } });
 export const ACCOUNT_SWITCH_ENV = "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG";
+export const ACCOUNT_SWITCH_FLAG = "--allow-account-switch";
+const ACCOUNT_SWITCH_FLAG_SINCE: SemVer = {
+  major: 2,
+  minor: 1,
+  patch: 341,
+  prerelease: null,
+};
 
 type KillReason = "timeout" | "abort";
 
@@ -36,6 +44,7 @@ export interface SessionSpec {
   systemPrompt: string;
   prompt: string;
   resume?: string | undefined;
+  claudeVersion?: string | null | undefined;
   sessionTimeoutMs?: number | undefined;
   streamPartial: boolean;
   mcpConfigPath: string;
@@ -52,6 +61,16 @@ function sessionEnv(spec: SessionSpec): NodeJS.ProcessEnv | undefined {
   const base = spec.childEnv ?? process.env;
   if (base[ACCOUNT_SWITCH_ENV] !== undefined) return spec.childEnv;
   return { ...base, [ACCOUNT_SWITCH_ENV]: "1" };
+}
+
+function allowsAccountSwitch(
+  spec: SessionSpec,
+  env: NodeJS.ProcessEnv | undefined,
+): boolean {
+  if (spec.resume === undefined) return false;
+  if ((env ?? process.env)[ACCOUNT_SWITCH_ENV] !== "1") return false;
+  const version = spec.claudeVersion == null ? null : parseVersion(spec.claudeVersion);
+  return version !== null && compareVersions(version, ACCOUNT_SWITCH_FLAG_SINCE) >= 0;
 }
 
 export async function runSession(
@@ -79,20 +98,16 @@ export async function runSession(
   if (spec.streamPartial) args.push("--include-partial-messages");
   args.push("--mcp-config", spec.mcpConfigPath, "--strict-mcp-config");
   if (spec.jsonSchema) args.push("--json-schema", spec.jsonSchema);
+  const env = sessionEnv(spec);
   if (spec.resume !== undefined) args.push("--resume", spec.resume);
+  if (allowsAccountSwitch(spec, env)) args.push(ACCOUNT_SWITCH_FLAG);
 
   const placed: PlacedSession = {
     role: spec.meta.agent,
     pool: spec.placement.pool,
     ticket: spec.placement.lease.ticket,
   };
-  const launch = sessionCommand(
-    spec.command,
-    args,
-    spec.launcher,
-    placed,
-    sessionEnv(spec),
-  );
+  const launch = sessionCommand(spec.command, args, spec.launcher, placed, env);
   const child = spawn(launch.file, launch.args, {
     cwd: spec.cwd,
     env: launch.env,

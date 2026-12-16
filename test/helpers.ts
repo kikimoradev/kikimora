@@ -454,6 +454,7 @@ export function buildConfig(overrides: Partial<WorkerConfig> = {}): WorkerConfig
   return {
     command: fakeClaudePath,
     launcher: fakeClaudeLauncher,
+    claudeVersion: null,
     monitor: buildMonitorConfig(),
     executor: buildExecutorConfig(),
     summarizer: buildSummarizerConfig(),

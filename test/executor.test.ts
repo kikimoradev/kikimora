@@ -1169,7 +1169,7 @@ describe("runExecutorLoop", () => {
       });
 
     const promise = runExecutorLoop(
-      buildConfig(),
+      buildConfig({ claudeVersion: "2.1.348" }),
       store,
       new Waker(),
       spy.reporter,
@@ -1205,6 +1205,7 @@ describe("runExecutorLoop", () => {
     const resumed = mocks.runSession.mock.calls[1]?.[0] as SessionSpec;
     expect(first.resume).toBeUndefined();
     expect(resumed.resume).toBe("sess-limited");
+    expect(resumed.claudeVersion).toBe("2.1.348");
     expect(resumed.prompt).not.toContain("## Task to complete");
     expect(resumed.prompt).toContain(`stopped this session at ${limitedAt}`);
     expect(resumed.prompt).toContain("waited 1m 02s");

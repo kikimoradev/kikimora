@@ -53,6 +53,7 @@ export type SummarizerConfig = Omit<AgentConfig, "promptPath" | "mcpServers">;
 export interface WorkerConfig {
   command: string;
   launcher: SessionLauncher;
+  claudeVersion: string | null;
   monitor: MonitorConfig;
   executor: ExecutorConfig;
   summarizer: SummarizerConfig;

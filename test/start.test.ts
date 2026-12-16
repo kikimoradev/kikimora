@@ -219,7 +219,12 @@ describe("startWorker", () => {
     await runStart({ stdout: jsonSink() });
 
     expect(mocks.ensureReady).toHaveBeenCalledWith({}, { launcher: [] });
-    expect(mocks.loadWorkerConfig).toHaveBeenCalledWith({}, verifiedPaths(dir), []);
+    expect(mocks.loadWorkerConfig).toHaveBeenCalledWith(
+      {},
+      verifiedPaths(dir),
+      [],
+      "2.1.268",
+    );
     expect(mocks.taskStoreOpen).toHaveBeenCalledWith(config.tasksFilePath);
     expect(mocks.runMonitorLoop).toHaveBeenCalledWith(
       config,
