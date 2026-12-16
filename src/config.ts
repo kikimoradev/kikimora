@@ -222,6 +222,7 @@ export async function loadWorkerConfig(
   dirs: ConfigDirs = {},
   verified?: WorkerPromptPaths,
   launcher: SessionLauncher = NO_LAUNCHER,
+  claudeVersion: string | null = null,
 ): Promise<WorkerConfig> {
   const project = projectPaths(dirs.projectDir);
   const settings = await loadSettings(project.settingsFile);
@@ -234,6 +235,7 @@ export async function loadWorkerConfig(
   return {
     command: COMMAND,
     launcher,
+    claudeVersion,
     monitor: {
       model: settings.monitor.model,
       effort: settings.monitor.effort,

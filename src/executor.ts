@@ -226,6 +226,7 @@ export async function runExecutorLoop(
                 ? composeTaskPrompt(composePrompt(prompt, context), task)
                 : composeResumePrompt(task, task.resume, new Date()),
             resume: task.resume?.sessionId,
+            claudeVersion: config.claudeVersion,
             sessionTimeoutMs: executor.sessionTimeoutMs,
             streamPartial: config.streamPartial,
             mcpConfigPath,

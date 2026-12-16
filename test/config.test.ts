@@ -9,6 +9,7 @@ import {
   settingsSchema,
 } from "../src/config.js";
 import { packagePromptsDir } from "../src/paths.js";
+import { NO_LAUNCHER } from "../src/session-launcher.js";
 import {
   createTempDir,
   removeTempDir,
@@ -324,6 +325,7 @@ describe("loadWorkerConfig", () => {
     const config = await loadWorkerConfig(dirs());
 
     expect(config.command).toBe(COMMAND);
+    expect(config.claudeVersion).toBeNull();
     expect(config.monitor.model).toBe("sonnet");
     expect(config.monitor.effort).toBe("low");
     expect(config.monitor.intervalMs).toBe(60_000);
@@ -419,7 +421,14 @@ describe("loadWorkerConfig", () => {
       contextPath: join(dir, "missing-context.md"),
     };
 
-    const config = await loadWorkerConfig({ projectDir: dir }, verified);
+    const config = await loadWorkerConfig(
+      { projectDir: dir },
+      verified,
+      NO_LAUNCHER,
+      "2.1.348",
+    );
+
+    expect(config.claudeVersion).toBe("2.1.348");
 
     expect(config.monitor.promptPath).toBe(verified.monitor.promptPath);
     expect(config.monitor.systemPromptPath).toBe(verified.monitor.systemPromptPath);

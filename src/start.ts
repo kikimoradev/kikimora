@@ -57,7 +57,7 @@ export async function startWorker(options: StartWorkerOptions = {}): Promise<voi
     const launcher = options.launcher ?? NO_LAUNCHER;
     const preflight = await ensureReady({}, { launcher });
     claude = preflight.claude;
-    config = await loadWorkerConfig({}, preflight.paths, launcher);
+    config = await loadWorkerConfig({}, preflight.paths, launcher, claude.version);
     store = await TaskStore.open(config.tasksFilePath);
     memory = MemoryStore.open(config.memoryDbPath);
   } catch (err) {
