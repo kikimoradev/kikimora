@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-16
+
 ### Changed
 
 - A session resumed after a usage limit continues on the credential the worker has when it resumes, as before, also when a conversation started on a Claude plan continues on a Console API key: Claude Code now stops `claude -p` before such a conversation goes on, so kikimora passes a resumed session `--allow-account-switch` (with Claude Code 2.1.341 or later, the npm package with its own Claude Code included) next to `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1`. `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=0` in the environment of the worker keeps Claude Code's check and leaves the flag out. The history of such a conversation goes to the organization of the key, and its usage is billed to the Console account.
@@ -434,7 +436,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/kikimoradev/kikimora/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/kikimoradev/kikimora/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/kikimoradev/kikimora/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/kikimoradev/kikimora/compare/v0.27.0...v0.28.0
