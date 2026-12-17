@@ -63,6 +63,23 @@ describe("detectAuthFailure", () => {
     });
   });
 
+  it.each([
+    "Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access",
+    "Claude Code can't use your Claude subscription, usually because a payment is past due · Pay or renew at https://claude.ai/settings/billing (if you just paid, try again shortly), or use an Anthropic API key instead",
+    "Claude Code can't use your Claude subscription, usually because your organization's payment is past due, its plan has ended, or you don't have a seat that includes Claude Code · Ask an owner of your organization to check the plan at https://claude.ai/admin-settings/billing and your seat at https://claude.ai/admin-settings/members · Or use an Anthropic API key instead",
+  ])("recognizes the account refusal %j by its 403 status", (text) => {
+    const expected = text.length > 160 ? `${text.slice(0, 160)}…` : text;
+    expect(
+      detectAuthFailure(
+        failure({
+          apiError: { status: 403 },
+          failureReason: "isError",
+          resultText: text,
+        }),
+      ),
+    ).toEqual({ reason: expected });
+  });
+
   it("recognizes wording in the error field when there is no result text", () => {
     expect(
       detectAuthFailure(

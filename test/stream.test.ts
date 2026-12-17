@@ -411,6 +411,96 @@ describe("StreamRenderer", () => {
     });
   });
 
+  it("an error result with api_error_status sets the api error without any api_retry", () => {
+    const { renderer } = createRenderer();
+    const text =
+      "Claude Code can't use your Claude subscription, usually because your organization's payment is past due, its plan has ended, or you don't have a seat that includes Claude Code";
+    renderer.handleLine(
+      line({
+        type: "system",
+        subtype: "init",
+        model: "claude-haiku-5-5",
+        session_id: "s",
+      }),
+    );
+    renderer.handleLine(
+      line({ type: "assistant", message: { content: [{ type: "text", text }] } }),
+    );
+    renderer.handleLine(
+      line({
+        type: "result",
+        subtype: "success",
+        is_error: true,
+        api_error_status: 403,
+        terminal_reason: "api_error",
+        result: text,
+      }),
+    );
+    expect(renderer.getSummary()).toMatchObject({
+      isError: true,
+      apiError: { status: 403 },
+      terminalReason: "api_error",
+      resultText: text,
+    });
+    expect(renderer.getSummary().apiError).toEqual({ status: 403 });
+  });
+
+  it("an error result keeps the code of an api_retry with the same status", () => {
+    const { renderer } = createRenderer();
+    renderer.handleLine(
+      line({
+        type: "system",
+        subtype: "api_retry",
+        error_status: 401,
+        error: "authentication_failed",
+      }),
+    );
+    renderer.handleLine(
+      line({ type: "result", is_error: true, api_error_status: 401, result: "x" }),
+    );
+    expect(renderer.getSummary().apiError).toEqual({
+      status: 401,
+      code: "authentication_failed",
+    });
+  });
+
+  it("an error result replaces an api_retry with another status", () => {
+    const { renderer } = createRenderer();
+    renderer.handleLine(
+      line({
+        type: "system",
+        subtype: "api_retry",
+        error_status: 529,
+        error: "overloaded",
+      }),
+    );
+    renderer.handleLine(
+      line({ type: "result", is_error: true, api_error_status: 403, result: "x" }),
+    );
+    expect(renderer.getSummary().apiError).toEqual({ status: 403 });
+  });
+
+  it.each([
+    ["a null api_error_status", { is_error: true, api_error_status: null }],
+    ["no api_error_status", { is_error: true }],
+    ["a result without an error", { is_error: false, api_error_status: 403 }],
+  ])("%s leaves the api error of the api_retry", (_name, fields) => {
+    const { renderer } = createRenderer();
+    renderer.handleLine(
+      line({
+        type: "system",
+        subtype: "api_retry",
+        error_status: 401,
+        error: "authentication_failed",
+      }),
+    );
+    renderer.handleLine(line({ type: "result", result: "x", ...fields }));
+    expect(renderer.getSummary().apiError).toEqual({
+      status: 401,
+      code: "authentication_failed",
+    });
+  });
+
   it("getSummary passes the text from the result field", () => {
     const { renderer } = createRenderer();
     renderer.handleLine(

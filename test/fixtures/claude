@@ -95,6 +95,25 @@ function emitAuthFailure(text, withRetries) {
   });
 }
 
+const ACCOUNT_REFUSAL =
+  "Claude Code can't use your Claude subscription, usually because your organization's payment is past due, its plan has ended, or you don't have a seat that includes Claude Code · Ask an owner of your organization to check the plan at https://claude.ai/admin-settings/billing and your seat at https://claude.ai/admin-settings/members · Or use an Anthropic API key instead";
+
+function emitAccountRefusal() {
+  emitInit();
+  emit({ type: "assistant", message: { content: [{ type: "text", text: ACCOUNT_REFUSAL }] } });
+  emit({
+    type: "result",
+    subtype: "success",
+    is_error: true,
+    api_error_status: 403,
+    result: ACCOUNT_REFUSAL,
+    terminal_reason: "api_error",
+    num_turns: 1,
+    total_cost_usd: 0,
+    session_id: sessionId,
+  });
+}
+
 function emitInit() {
   emit({
     type: "system",
@@ -276,6 +295,10 @@ function run() {
         "Failed to authenticate. API Error: 401 OAuth access token is invalid.",
         true,
       );
+      process.exit(1);
+      break;
+    case "org_refused":
+      emitAccountRefusal();
       process.exit(1);
       break;
     case "not_logged_in":
