@@ -51,6 +51,7 @@ interface StreamEvent {
   total_cost_usd?: number;
   result?: string;
   terminal_reason?: string;
+  api_error_status?: number | null;
   error_status?: number;
   error?: string;
   rate_limit_info?: {
@@ -70,6 +71,15 @@ function parseApiError(event: StreamEvent): ApiErrorInfo | undefined {
     status: event.error_status,
     code: typeof event.error === "string" ? event.error : undefined,
   };
+}
+
+function resultApiError(
+  event: StreamEvent,
+  previous: ApiErrorInfo | undefined,
+): ApiErrorInfo | undefined {
+  const status = event.api_error_status;
+  if (event.is_error !== true || typeof status !== "number") return previous;
+  return previous?.status === status ? previous : { status };
 }
 
 function parseRateLimitInfo(
@@ -185,7 +195,7 @@ export class StreamRenderer {
       case "result":
         this.summary = {
           rateLimit: this.summary.rateLimit,
-          apiError: this.summary.apiError,
+          apiError: resultApiError(event, this.summary.apiError),
           toolUses: this.summary.toolUses,
           isError: event.is_error,
           costUsd: event.total_cost_usd,

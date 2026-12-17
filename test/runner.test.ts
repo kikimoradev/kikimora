@@ -2,6 +2,7 @@ import { chmod, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdmissionGate, LOCAL_LEASE, type AdmissionLease } from "../src/admission.js";
+import { detectAuthFailure } from "../src/auth-gate.js";
 import {
   ACCOUNT_SWITCH_ENV,
   ACCOUNT_SWITCH_FLAG,
@@ -152,6 +153,21 @@ describe("runSession (integration with fake claude)", () => {
     expect(result.apiError).toEqual({ status: 401, code: "authentication_failed" });
     expect(result.terminalReason).toBe("api_error");
     expect(result.resultText).toContain("401");
+  }, 15_000);
+
+  it("surfaces the 403 status of an account refusal without any api_retry", async () => {
+    const spec = buildSessionSpec(collector.sink, {
+      childEnv: fakeClaudeEnv("org_refused"),
+    });
+    const result = await runSession(spec, new AbortController().signal);
+
+    expect(result.ok).toBe(false);
+    expect(result.failureReason).toBe("isError");
+    expect(result.apiError?.status).toBe(403);
+    expect(result.terminalReason).toBe("api_error");
+    expect(detectAuthFailure(result)?.reason).toMatch(
+      /^Claude Code can't use your Claude subscription/,
+    );
   }, 15_000);
 
   it("passes the not-logged-in result text without an api error", async () => {

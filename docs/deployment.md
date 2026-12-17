@@ -252,7 +252,7 @@ Credentials rejected at runtime, such as an expired token or a revoked key, put 
 - `kikimora status` shows the reason;
 - `kikimora resume` restarts the agents once the credentials are fixed.
 
-A request that a firewall, proxy or organization policy refuses with status 403 stops the agents in the same `authBlocked` phase. The reason is Claude Code's text, such as `API Error: 403 Access Denied`, which no longer mentions signing in; `kikimora resume` continues once the cause is removed.
+A request that a firewall, proxy or organization policy refuses with status 403 stops the agents in the same `authBlocked` phase. The reason is Claude Code's text, such as `API Error: 403 Access Denied`, which no longer mentions signing in; `kikimora resume` continues once the cause is removed. The same holds when the organization of a Claude account refuses Claude Code, as with no seat that includes Claude Code, an ended plan, a payment past due or subscription access turned off: Claude Code ends the session with status 403 in `api_error_status` of its `result` line and its own text without `API Error`, which becomes the reason.
 
 ## A droplet runbook (systemd)
 

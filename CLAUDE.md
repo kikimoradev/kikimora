@@ -76,7 +76,7 @@ Both loops and the summarizer share a **`UsageLimitGate` (`usage-limit.ts`)** th
 
 The **`AuthGate` (`auth-gate.ts`)** handles rejected credentials.
 
-- `detectAuthFailure` recognizes `api_retry` stream events with `error_status` 401/403, captured by `stream.ts` into `SessionResult.apiError`, plus a text fallback.
+- `detectAuthFailure` recognizes `api_retry` stream events with `error_status` 401/403 and an error `result` line with `api_error_status` 401/403, captured by `stream.ts` into `SessionResult.apiError` (the `result` status replaces an `api_retry` entry with another status and keeps one with the same status, code included), plus a text fallback.
 - It must run **before** `detectUsageLimit` and `isTransientFailure`, because their `/API Error/` pattern would otherwise retry a 401.
 - The gate has no timeout. `engage` pauses both `AgentController`s (callback wired in `start.ts`). The loops report the `authBlocked` phase once and park in `controller.gate()`. A `resume` clears the gate through the controllers' `onChange`.
 
