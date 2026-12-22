@@ -48,7 +48,7 @@ vhs scripts/demo/demo.tape   # requires https://github.com/charmbracelet/vhs
    - `claude -p` with `--output-format stream-json`, `--verbose`, `--permission-mode bypassPermissions`, `--settings`, `--mcp-config` with `--strict-mcp-config`, `--json-schema`, `--resume` with `--allow-account-switch`, `--effort`, `--system-prompt`, and `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG` in the environment of a resumed session (`src/runner.ts`);
    - the stream events `init`, `result` with its `api_error_status`, `rate_limit_event` and `api_retry` (`src/stream.ts`);
    - the output of `claude --version` and `claude auth status --json` (`src/preflight.ts`);
-   - the model aliases `opus`, `sonnet` and `haiku`, and the MCP server configuration;
+   - the model aliases `opus`, `sonnet`, `haiku` and `fable`, and the MCP server configuration;
    - the `playwright-mcp` flags and environment `src/mcp-config.ts` passes, `install-browser`, and headless Chromium in a container.
 
    Fix what breaks in the same PR, with a test.
@@ -60,7 +60,7 @@ vhs scripts/demo/demo.tape   # requires https://github.com/charmbracelet/vhs
 
 1. Bump the version in `package.json` and move the entries in `CHANGELOG.md` from _Unreleased_ to a new dated section.
 2. Commit, then tag and push: `git tag vX.Y.Z && git push origin main --tags`.
-3. The [release workflow](.github/workflows/release.yml) runs `pnpm check` and publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no tokens in secrets; npm attaches provenance). It then creates the GitHub release with generated notes.
+3. The [release workflow](.github/workflows/release.yml) runs `pnpm check` and publishes to npm through [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no tokens in secrets; npm attaches provenance). It then creates the GitHub release: its notes start with the section of the release from `CHANGELOG.md`, followed by the notes GitHub generates.
 4. The same tag triggers the [Docker workflow](.github/workflows/docker.yml). It builds both image variants (the `runtime` and `browser` stages of the `Dockerfile`) natively on an x64 and an arm64 runner and pushes each architecture by digest. It then joins them into one manifest list per variant:
    - `ghcr.io/kikimoradev/kikimora:<version>`
    - `ghcr.io/kikimoradev/kikimora:<version>-browser`

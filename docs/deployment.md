@@ -377,6 +377,8 @@ CLAUDE_CODE_VERSION=<version> docker compose build --pull && docker compose up -
 docker compose exec kikimora kikimora version   # the claude line shows the version the worker runs
 ```
 
+Another Claude Code version can change the model an alias such as `opus` names ([Model values](configuration.md#all-settings)).
+
 Maintainers move the pinned versions as [Updating the bundled Claude Code and Playwright MCP](../CONTRIBUTING.md#updating-the-bundled-claude-code-and-playwright-mcp-maintainers) describes.
 
 ### What the image contains
