@@ -49,6 +49,8 @@ Model values:
 
 - `/model` accepts `haiku`, `sonnet`, `opus` and `fable`.
 - The file accepts any non-empty string and passes it to `claude --model` unchanged.
+- `haiku`, `sonnet`, `opus` and `fable` are Claude Code aliases: the model each one names depends on the Claude Code version in use, so updating Claude Code can move an agent to a newer model.
+- A full model ID (such as `claude-opus-5-5`) in the file or through `kikimora settings patch` keeps one agent on that model, and `ANTHROPIC_DEFAULT_OPUS_MODEL` or `ANTHROPIC_DEFAULT_SONNET_MODEL` in the environment of the worker moves the alias for every agent.
 - `/effort` is refused for an agent whose model is `haiku`.
 
 [Stopping the worker](deployment.md#stopping-the-worker) explains `shutdownGraceMs` and what a drain waits for.
