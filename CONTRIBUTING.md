@@ -14,7 +14,9 @@ Bug reports, documentation and code contributions are welcome.
 pnpm check   # typecheck + lint + format:check + test
 ```
 
-CI runs `pnpm check` and `pnpm build` on Ubuntu and macOS with Node 22.16 and 24 (`.github/workflows/ci.yml`).
+CI runs `pnpm check` and `pnpm build` on Ubuntu and `pnpm test:sessions` on Windows with Node 22.16 and 24 (`.github/workflows/ci.yml`).
+
+The same check on macOS runs after a push to `main` (`.github/workflows/macos.yml`), not on a pull request: GitHub may not assign a macOS machine and then cancels the job. A failure that only macOS shows therefore appears after the merge. For a change to processes, signals, paths or sockets, start it on your branch before the merge with `gh workflow run macos.yml --ref <branch>`, or run `pnpm check` on a Mac. When a job was cancelled without running a step, start it again with `gh run rerun <run-id> --failed`.
 
 - **Tests are required.** `vitest.config.ts` enforces coverage thresholds (statements 92%, branches 75%, functions 90%, lines 94%); code below them fails the build.
 - Tests live in `test/` and mirror `src/`.
