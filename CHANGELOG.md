@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-24
+
 ### Changed
 
 - The Docker images pin Claude Code 2.1.358 instead of 2.1.357, as the `dev.kikimora.claude-code.version` label names it; the `-browser` image keeps `@playwright/mcp` 0.0.88. The only change Claude Code names in 2.1.358 concerns auto mode in Git Bash on Windows, where an `rm` whose target is not written out is checked instead of asked about or refused; kikimora sessions run with `--permission-mode bypassPermissions`, not in auto mode. A comparison of both versions found no change in what kikimora relies on: `opus`, `sonnet`, `haiku` and `fable` mean the same models as with 2.1.357, and the settings and commands of kikimora stay the same.
@@ -468,7 +470,8 @@ Initial release.
 - Non-interactive `kikimora init` for provisioning, plus a first-run wizard in the terminal.
 - Reference `Dockerfile` and `docker-compose.yml`.
 
-[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.35.0...HEAD
+[Unreleased]: https://github.com/kikimoradev/kikimora/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/kikimoradev/kikimora/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/kikimoradev/kikimora/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/kikimoradev/kikimora/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/kikimoradev/kikimora/compare/v0.32.0...v0.33.0
